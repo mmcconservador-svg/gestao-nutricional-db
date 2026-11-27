@@ -22,6 +22,7 @@ gestao-nutricional-db/
 ├── diagrama/
 │   ├── diagrama-er.png   # imagem do diagrama ER
 │   ├── diagrama-er.pdf   # mesma imagem em PDF (vetorial, para impressão)
+│   ├── diagrama-er-animado.html  # diagrama em linha do tempo, passo a passo (abrir no navegador)
 │   └── diagrama-er.mwb   # modelo do MySQL Workbench
 └── database/
     └── schema.sql        # DDL + DML + consultas + views + controle de acesso
@@ -41,6 +42,8 @@ Para gerar o modelo de novo a partir do banco: **Database → Reverse Engineer**
 ## Modelo de Dados
 
 ![Diagrama ER](diagrama/diagrama-er.png)
+
+Versão animada: abra `diagrama/diagrama-er-animado.html` no navegador. O diagrama é montado em 7 passos (acesso, cadastro, consultas, atendimento, nutrição, auditoria e visão completa). Use ◀ ▶ ou as setas do teclado; clique numa tabela para destacar os relacionamentos dela.
 
 ### Entidades Principais
 - **usuarios**: contas de acesso ao sistema (administrador, nutricionista, recepção). Guarda só o **hash** da senha.

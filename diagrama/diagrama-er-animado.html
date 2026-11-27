@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriCore — Diagrama ER animado</title>
+<!--
+  NutriCore — Sistema de Gestão de Dados Nutricionais
+  Diagrama Entidade-Relacionamento em linha do tempo (arquivo único, sem dependências).
+  Autores: Madson F. Souza, Philipe Emanuel de Souza Meireles, Mateus Ferreira — 27/11/2026
+
+  Como usar: abra este arquivo em qualquer navegador.
+    → / Espaço : próximo passo        ← : passo anterior
+    P          : reproduzir / pausar  F : tela cheia
+    Clique numa tabela para destacar os relacionamentos dela.
+  Os metadados (tabelas, colunas, chaves) foram extraídos do próprio banco nutricore_db.
+-->
+<style>
+:root{
+  --bg:#F6F4EC; --panel:#FBFAF5; --ink:#1D2B27; --muted:#56665F; --line:#C9D4CC;
+  --dark:#17302A; --accent:#E07A3F; --accent-ink:#B4521C;
+  --acesso:#3E5C76; --paciente:#2E7D5B; --atend:#B5562B; --nutri:#5B4B8A; --assoc:#8A6D1F; --audit:#6B6B6B;
+  --edge:#4A5560;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#101C19; --panel:#172723; --ink:#E8EEEA; --muted:#A9BDB5; --line:#2F453F; --dark:#E8EEEA; --edge:#9FB2AB; --accent-ink:#F2A578; }
+}
+:root[data-theme="dark"]{ --bg:#101C19; --panel:#172723; --ink:#E8EEEA; --muted:#A9BDB5; --line:#2F453F; --dark:#E8EEEA; --edge:#9FB2AB; --accent-ink:#F2A578; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{display:grid;grid-template-rows:auto 1fr auto auto;min-height:100vh;height:100vh}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:16px 24px 8px;flex-wrap:wrap}
+.brand h1{margin:0;font:600 26px/1.1 Georgia,"Times New Roman",serif;color:var(--dark)}
+.brand p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+main{position:relative;overflow:hidden;min-height:0}
+svg#er{width:100%;height:100%;display:block}
+.caption{margin:0 24px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px 18px;box-shadow:0 6px 24px rgba(0,0,0,.08);transition:opacity .35s, transform .35s}
+.caption.swap{opacity:0;transform:translateY(8px)}
+.caption .k{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent-ink)}
+.caption h2{margin:2px 0 4px;font:600 21px/1.2 Georgia,serif;color:var(--dark)}
+.caption p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font:600 12px/1 ui-monospace,Consolas,monospace;padding:5px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+footer{padding:10px 24px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.btns{display:flex;gap:8px}
+button{font:600 14px/1 inherit;font-family:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-width:44px;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#1D2B27}
+.timeline{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.tstep{background:none;border:none;padding:0;min-height:44px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;color:var(--muted)}
+.tstep .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.tstep .bar b{position:absolute;inset:0;width:0;background:var(--accent)}
+.tstep.done .bar b{width:100%}
+.tstep .lbl{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstep.on .lbl{color:var(--ink)}
+.count{font:600 13px/1 ui-monospace,Consolas,monospace;color:var(--muted);min-width:44px;text-align:right}
+/* SVG */
+.tbl{opacity:0;transition:opacity .6s ease, transform .6s ease;transform-box:fill-box;transform-origin:center}
+.tbl.show{opacity:1}
+.tbl.dim{opacity:.32}
+.tbl.focus .frame{stroke:var(--accent);stroke-width:3}
+.tbl .frame{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+.tbl text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.tbl .title{font-size:14px;font-weight:700;fill:#FBFAF5}
+.tbl .sub{font-size:9.5px;fill:#F3E3B0}
+.tbl .cn{font-size:11px;fill:var(--ink)}
+.tbl .cn.pk{font-weight:700}
+.tbl .ct{font-size:9.5px;fill:var(--muted)}
+.tbl .badge{font-size:9px;font-weight:700}
+.tbl .badge.pk{fill:#B8860B}.tbl .badge.fk{fill:#C25E2C}.tbl .badge.uq,.tbl .badge.ger{fill:var(--muted)}
+.tbl{cursor:pointer}
+.rel path.ln{fill:none;stroke:var(--edge);stroke-width:1.6;transition:stroke-dashoffset 1s ease, opacity .5s}
+.rel{opacity:0;transition:opacity .5s}
+.rel.show{opacity:1}
+.rel.dim{opacity:.22}
+.rel.hot path.ln{stroke:var(--accent);stroke-width:2.6}
+.rel .card-bg{fill:var(--bg);stroke:var(--line)}
+.rel .card{font:700 11px ui-monospace,Consolas,monospace;fill:var(--accent-ink)}
+.mk{fill:none;stroke:var(--edge);stroke-width:1.6}
+.rel.hot .mk{stroke:var(--accent)}
+.trigger path{fill:none;stroke:var(--audit);stroke-width:1.6;stroke-dasharray:6 5}
+.trigger text{font:600 11px "Segoe UI",Arial,sans-serif;fill:var(--muted)}
+.trigger{opacity:0;transition:opacity .6s}
+.trigger.show{opacity:1}
+@media (max-width:720px){
+  header{padding:12px 16px 4px}.brand h1{font-size:21px}.legend{display:none}
+  footer{grid-template-columns:1fr;padding:8px 16px 12px}.tstep .lbl{display:none}
+  .caption{margin:0 16px;padding:10px 12px}.caption p{font-size:13px}
+}
+@media (prefers-reduced-motion: reduce){ .tbl,.rel,.rel path.ln,.caption,.trigger{transition:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>NutriCore — Diagrama Entidade-Relacionamento</h1>
+    <p>nutricore_db · MySQL 8 · 14 tabelas · 12 chaves estrangeiras · notação pé-de-galinha</p>
+  </div>
+  <div class="legend" aria-label="Legenda de cores">
+    <span><i style="background:var(--acesso)"></i>Acesso</span>
+    <span><i style="background:var(--paciente)"></i>Paciente</span>
+    <span><i style="background:var(--atend)"></i>Atendimento</span>
+    <span><i style="background:var(--nutri)"></i>Nutrição</span>
+    <span><i style="background:var(--assoc)"></i>Associativa N:M</span>
+    <span><i style="background:var(--audit)"></i>Auditoria</span>
+  </div>
+</header>
+<main>
+  <svg id="er" viewBox="0 0 1960 780" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diagrama entidade-relacionamento do NutriCore, montado passo a passo">
+    <defs>
+      <!-- marcadores de cardinalidade (desenhados no sentido do traço) -->
+      <marker id="m-many" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+        <path class="mk" d="M19 2 L5 10 L19 18 M19 10 L5 10 M3 4 L3 16"/></marker>
+      <marker id="m-zmany" viewBox="0 0 26 20" refX="25" refY="10" markerWidth="26" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+        <path class="mk" d="M25 2 L11 10 L25 18 M25 10 L11 10"/><circle class="mk" cx="6" cy="10" r="4"/></marker>
+      <marker id="m-zone" viewBox="0 0 26 20" refX="25" refY="10" markerWidth="26" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+        <path class="mk" d="M19 3 L19 17 M19 10 L25 10"/><circle class="mk" cx="9" cy="10" r="4"/></marker>
+      <marker id="m-one" viewBox="0 0 20 20" refX="1" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+        <path class="mk" d="M6 3 L6 17 M12 3 L12 17"/></marker>
+    </defs>
+    <g id="rels"></g>
+    <g id="tables"></g>
+  </svg>
+</main>
+  <div class="caption" id="caption" aria-live="polite">
+    <div class="k" id="capK"></div>
+    <h2 id="capT"></h2>
+    <p id="capP"></p>
+    <div class="chips" id="capC"></div>
+  </div>
+<footer>
+  <div class="btns">
+    <button id="prev" aria-label="Passo anterior">◀</button>
+    <button id="play" class="primary" aria-label="Reproduzir">▶ Reproduzir</button>
+    <button id="next" aria-label="Próximo passo">▶|</button>
+  </div>
+  <div class="timeline" id="timeline" role="tablist" aria-label="Linha do tempo"></div>
+  <div class="count" id="count"></div>
+</footer>
+
+<script>
+const META = {"tables": {"alimentos": [["id", "INT UNS", true, "PRI", false], ["nome", "VARCHAR(80)", true, "UNI", false], ["grupo", "VARCHAR(20)", true, "MUL", false], ["energia_kcal", "DECIMAL(5,1)", true, "", false], ["proteina_g", "DECIMAL(4,1)", true, "", false], ["carboidrato_g", "DECIMAL(4,1)", true, "", false], ["lipidio_g", "DECIMAL(4,1)", true, "", false], ["fibra_g", "DECIMAL(4,1)", true, "", false], ["contem_gluten", "TINYINT(1)", true, "", false], ["contem_lactose", "TINYINT(1)", true, "", false], ["fonte_dados", "VARCHAR(40)", true, "", false]], "anamneses": [["id", "INT UNS", true, "PRI", false], ["consulta_id", "INT UNS", true, "UNI", false], ["objetivo", "VARCHAR(150)", true, "", false], ["queixa_principal", "VARCHAR(255)", false, "", false], ["nivel_atividade_fisica", "VARCHAR(15)", true, "", false], ["horas_sono", "DECIMAL(3,1)", false, "", false], ["ingestao_agua_litros", "DECIMAL(3,1)", false, "", false], ["funcao_intestinal", "VARCHAR(12)", true, "", false], ["consumo_alcool", "VARCHAR(10)", true, "", false], ["tabagista", "TINYINT(1)", true, "", false], ["alergias_intolerancias", "VARCHAR(255)", false, "", false], ["medicamentos_em_uso", "VARCHAR(255)", false, "", false], ["preferencias_aversoes", "VARCHAR(255)", false, "", false]], "avaliacoes_antropometricas": [["id", "INT UNS", true, "PRI", false], ["consulta_id", "INT UNS", true, "UNI", false], ["peso_kg", "DECIMAL(5,2)", true, "", false], ["altura_cm", "DECIMAL(4,1)", true, "", false], ["circunferencia_cintura_cm", "DECIMAL(4,1)", false, "", false], ["circunferencia_quadril_cm", "DECIMAL(4,1)", false, "", false], ["percentual_gordura", "DECIMAL(4,1)", false, "", false], ["imc", "DECIMAL(5,2)", false, "", true], ["relacao_cintura_quadril", "DECIMAL(4,2)", false, "", true]], "consultas": [["id", "INT UNS", true, "PRI", false], ["paciente_id", "INT UNS", true, "MUL", false], ["nutricionista_id", "INT UNS", true, "MUL", false], ["data_hora", "DATETIME", true, "MUL", false], ["tipo", "VARCHAR(20)", true, "", false], ["modalidade", "VARCHAR(12)", true, "", false], ["status", "VARCHAR(12)", true, "MUL", false], ["observacoes", "VARCHAR(255)", false, "", false], ["criado_em", "TIMESTAMP", true, "", false]], "logs_auditoria": [["id", "BIGINT UNS", true, "PRI", false], ["tabela_afetada", "VARCHAR(64)", true, "MUL", false], ["registro_id", "INT UNS", true, "", false], ["operacao", "VARCHAR(6)", true, "", false], ["dados_anteriores", "JSON", false, "", false], ["dados_novos", "JSON", false, "", false], ["usuario_banco", "VARCHAR(100)", true, "", false], ["registrado_em", "TIMESTAMP", true, "", false]], "nutricionistas": [["id", "INT UNS", true, "PRI", false], ["usuario_id", "INT UNS", true, "UNI", false], ["nome_completo", "VARCHAR(120)", true, "", false], ["crn", "VARCHAR(15)", true, "UNI", false], ["especialidade", "VARCHAR(80)", true, "", false], ["telefone", "VARCHAR(15)", true, "", false], ["valor_consulta", "DECIMAL(8,2)", true, "", false], ["valor_retorno", "DECIMAL(8,2)", true, "", false], ["ativo", "TINYINT(1)", true, "", false]], "pacientes": [["id", "INT UNS", true, "PRI", false], ["nome_completo", "VARCHAR(120)", true, "MUL", false], ["cpf", "CHAR(11)", true, "UNI", false], ["data_nascimento", "DATE", true, "", false], ["sexo", "CHAR(1)", true, "", false], ["email", "VARCHAR(120)", false, "UNI", false], ["telefone", "VARCHAR(15)", true, "", false], ["cidade", "VARCHAR(80)", true, "", false], ["uf", "CHAR(2)", true, "", false], ["profissao", "VARCHAR(80)", false, "", false], ["consentimento_lgpd", "TINYINT(1)", true, "", false], ["consentimento_em", "DATETIME", false, "", false], ["ativo", "TINYINT(1)", true, "", false], ["criado_em", "TIMESTAMP", true, "", false]], "pacientes_patologias": [["paciente_id", "INT UNS", true, "PRI", false], ["patologia_id", "INT UNS", true, "PRI", false], ["data_diagnostico", "DATE", false, "", false], ["observacao", "VARCHAR(255)", false, "", false]], "pagamentos": [["id", "INT UNS", true, "PRI", false], ["consulta_id", "INT UNS", true, "MUL", false], ["valor", "DECIMAL(8,2)", true, "", false], ["forma_pagamento", "VARCHAR(15)", true, "", false], ["status", "VARCHAR(10)", true, "MUL", false], ["pago_em", "DATETIME", false, "", false]], "patologias": [["id", "INT UNS", true, "PRI", false], ["nome", "VARCHAR(80)", true, "UNI", false], ["cid10", "VARCHAR(6)", true, "UNI", false], ["restricao_alimentar", "VARCHAR(20)", true, "", false], ["recomendacao_nutricional", "VARCHAR(255)", true, "", false]], "planos_alimentares": [["id", "INT UNS", true, "PRI", false], ["consulta_id", "INT UNS", true, "MUL", false], ["objetivo", "VARCHAR(120)", true, "", false], ["meta_kcal", "SMALLINT UNS", true, "", false], ["data_inicio", "DATE", true, "", false], ["data_fim", "DATE", false, "", false], ["orientacoes", "VARCHAR(500)", false, "", false], ["ativo", "TINYINT(1)", true, "MUL", false]], "refeicoes": [["id", "INT UNS", true, "PRI", false], ["plano_alimentar_id", "INT UNS", true, "MUL", false], ["tipo_refeicao", "VARCHAR(20)", true, "", false], ["horario", "TIME", true, "", false]], "refeicoes_alimentos": [["refeicao_id", "INT UNS", true, "PRI", false], ["alimento_id", "INT UNS", true, "PRI", false], ["quantidade_g", "DECIMAL(6,1)", true, "", false], ["medida_caseira", "VARCHAR(40)", true, "", false]], "usuarios": [["id", "INT UNS", true, "PRI", false], ["nome_usuario", "VARCHAR(40)", true, "UNI", false], ["email", "VARCHAR(120)", true, "UNI", false], ["senha_hash", "CHAR(64)", true, "", false], ["perfil", "VARCHAR(20)", true, "", false], ["ativo", "TINYINT(1)", true, "", false], ["ultimo_acesso", "DATETIME", false, "", false], ["criado_em", "TIMESTAMP", true, "", false]]}, "fks": [["anamneses", "consulta_id", "consultas", "id"], ["avaliacoes_antropometricas", "consulta_id", "consultas", "id"], ["consultas", "nutricionista_id", "nutricionistas", "id"], ["consultas", "paciente_id", "pacientes", "id"], ["nutricionistas", "usuario_id", "usuarios", "id"], ["pacientes_patologias", "paciente_id", "pacientes", "id"], ["pacientes_patologias", "patologia_id", "patologias", "id"], ["pagamentos", "consulta_id", "consultas", "id"], ["planos_alimentares", "consulta_id", "consultas", "id"], ["refeicoes", "plano_alimentar_id", "planos_alimentares", "id"], ["refeicoes_alimentos", "alimento_id", "alimentos", "id"], ["refeicoes_alimentos", "refeicao_id", "refeicoes", "id"]], "uniques": [["alimentos", "PRIMARY", ["id"]], ["alimentos", "uq_alimentos_nome", ["nome"]], ["anamneses", "PRIMARY", ["id"]], ["anamneses", "uq_anamneses_consulta", ["consulta_id"]], ["avaliacoes_antropometricas", "PRIMARY", ["id"]], ["avaliacoes_antropometricas", "uq_avaliacoes_consulta", ["consulta_id"]], ["consultas", "PRIMARY", ["id"]], ["consultas", "uq_consultas_agenda", ["nutricionista_id", "data_hora"]], ["logs_auditoria", "PRIMARY", ["id"]], ["nutricionistas", "PRIMARY", ["id"]], ["nutricionistas", "uq_nutricionistas_crn", ["crn"]], ["nutricionistas", "uq_nutricionistas_usuario", ["usuario_id"]], ["pacientes", "PRIMARY", ["id"]], ["pacientes", "uq_pacientes_cpf", ["cpf"]], ["pacientes", "uq_pacientes_email", ["email"]], ["pacientes_patologias", "PRIMARY", ["paciente_id", "patologia_id"]], ["pagamentos", "PRIMARY", ["id"]], ["patologias", "PRIMARY", ["id"]], ["patologias", "uq_patologias_cid10", ["cid10"]], ["patologias", "uq_patologias_nome", ["nome"]], ["planos_alimentares", "PRIMARY", ["id"]], ["refeicoes", "PRIMARY", ["id"]], ["refeicoes", "uq_refeicoes_plano_tipo", ["plano_alimentar_id", "tipo_refeicao"]], ["refeicoes_alimentos", "PRIMARY", ["refeicao_id", "alimento_id"]], ["usuarios", "PRIMARY", ["id"]], ["usuarios", "uq_usuarios_email", ["email"]], ["usuarios", "uq_usuarios_nome_usuario", ["nome_usuario"]]]};
+
+/* ---------- domínio de cada tabela e posição no canvas (1760 × 900) ---------- */
+const LAYOUT = {
+  usuarios:                   {x:50,   y:40,  dom:'acesso'},
+  nutricionistas:             {x:50,   y:250, dom:'acesso'},
+  logs_auditoria:             {x:50,   y:500, dom:'audit'},
+  pacientes:                  {x:375,  y:40,  dom:'paciente'},
+  patologias:                 {x:375,  y:440, dom:'paciente'},
+  pacientes_patologias:       {x:375,  y:620, dom:'assoc', assoc:true},
+  consultas:                  {x:700,  y:250, dom:'atend'},
+  pagamentos:                 {x:700,  y:540, dom:'atend'},
+  anamneses:                  {x:1025, y:20,  dom:'atend'},
+  avaliacoes_antropometricas: {x:1025, y:330, dom:'atend'},
+  planos_alimentares:         {x:1025, y:590, dom:'nutri'},
+  refeicoes:                  {x:1350, y:600, dom:'nutri'},
+  refeicoes_alimentos:        {x:1350, y:330, dom:'assoc', assoc:true},
+  alimentos:                  {x:1675, y:20,  dom:'nutri'},
+};
+const W = 270, HEAD = 30, ROW = 16.5;
+
+/* ---------- linha do tempo: o que entra em cada passo ---------- */
+const STEPS = [
+  {lbl:'Início', k:'NutriCore', t:'Um banco para o atendimento nutricional inteiro',
+   p:'O diagrama vai ser montado em partes, seguindo o caminho do paciente: acesso, cadastro, consulta, atendimento e plano alimentar.',
+   tables:[], chips:['14 tabelas','12 FKs','2 associativas']},
+  {lbl:'Acesso', k:'Passo 1 · Acesso', t:'usuarios → nutricionistas',
+   p:'Cada nutricionista tem exatamente uma conta. A FK usuario_id tem UNIQUE, por isso o relacionamento é 1:1. A senha fica guardada só como hash.',
+   tables:['usuarios','nutricionistas'], chips:['1:1','UNIQUE (usuario_id)','senha_hash']},
+  {lbl:'Cadastro', k:'Passo 2 · Cadastro', t:'pacientes ↔ patologias',
+   p:'Um paciente pode ter várias patologias e uma patologia acomete vários pacientes. O N:M vira a tabela associativa pacientes_patologias, com PK composta.',
+   tables:['pacientes','patologias','pacientes_patologias'], chips:['N:M','PK (paciente_id, patologia_id)','CID-10']},
+  {lbl:'Consultas', k:'Passo 3 · Centro do modelo', t:'consultas',
+   p:'A consulta liga um paciente a um nutricionista numa data e hora. Os dois lados são 1:N, e a UNIQUE (nutricionista_id, data_hora) impede dois pacientes no mesmo horário.',
+   tables:['consultas'], chips:['1:N','1:N','UNIQUE (nutricionista_id, data_hora)']},
+  {lbl:'Atendimento', k:'Passo 4 · Atendimento', t:'Anamnese, antropometria e pagamentos',
+   p:'Cada consulta tem no máximo uma anamnese e uma avaliação (1:1). IMC e RCQ são colunas geradas. Os pagamentos são 1:N, o que permite estorno e novo pagamento.',
+   tables:['anamneses','avaliacoes_antropometricas','pagamentos'], chips:['1:1','1:1','1:N','IMC GENERATED']},
+  {lbl:'Nutrição', k:'Passo 5 · Plano alimentar', t:'planos → refeições ↔ alimentos',
+   p:'O plano nasce de uma consulta e tem várias refeições. Refeição × alimento é N:M, resolvido por refeicoes_alimentos, que guarda a porção em gramas e a medida caseira.',
+   tables:['planos_alimentares','refeicoes','refeicoes_alimentos','alimentos'], chips:['1:N','1:N','N:M','quantidade_g']},
+  {lbl:'Auditoria', k:'Passo 6 · Segurança', t:'logs_auditoria',
+   p:'Sem chave estrangeira: quem escreve aqui é o trigger trg_pacientes_auditoria_update, que grava em JSON o antes e o depois de cada alteração, sem o CPF.',
+   tables:['logs_auditoria'], chips:['TRIGGER','JSON','LGPD'], trigger:true},
+  {lbl:'Completo', k:'Visão geral', t:'O modelo completo',
+   p:'14 tabelas em 3FN, com a consulta no centro. Clique numa tabela para destacar os relacionamentos dela.',
+   tables:[], all:true, chips:['3 × 1:1','7 × 1:N','2 × N:M']},
+];
+
+/* ---------- derivações a partir dos metadados ---------- */
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}, p) => { const e = document.createElementNS(svgNS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const pkOf = t => (META.uniques.find(u => u[0] === t && u[1] === 'PRIMARY') || [,,[]])[2];
+const uqSingles = t => META.uniques.filter(u => u[0] === t && u[1] !== 'PRIMARY' && u[2].length === 1).map(u => u[2][0]);
+const isFK = (t, c) => META.fks.some(f => f[0] === t && f[1] === c);
+const oneToOne = f => META.uniques.some(u => u[0] === f[0] && u[1] !== 'PRIMARY' && u[2].length === 1 && u[2][0] === f[1]);
+const height = t => HEAD + META.tables[t].length * ROW + 8;
+const rowY = (t, c) => LAYOUT[t].y + HEAD + META.tables[t].findIndex(r => r[0] === c) * ROW + ROW / 2 + 3;
+const stepOf = {}; STEPS.forEach((s, i) => s.tables.forEach(t => stepOf[t] = i));
+
+/* ---------- desenho das tabelas ---------- */
+const gT = document.getElementById('tables'), gR = document.getElementById('rels');
+const tblEls = {};
+for (const t of Object.keys(LAYOUT)) {
+  const L = LAYOUT[t], cols = META.tables[t], h = height(t);
+  const g = el('g', {class: 'tbl', 'data-t': t, transform: `translate(${L.x} ${L.y})`, tabindex: 0, role: 'button', 'aria-label': `Tabela ${t}`}, gT);
+  el('rect', {class: 'frame', x: 0, y: 0, width: W, height: h, rx: 8}, g);
+  el('path', {d: `M0 8 Q0 0 8 0 H${W - 8} Q${W} 0 ${W} 8 V${HEAD} H0 Z`, fill: `var(--${L.dom})`}, g);
+  const tt = el('text', {class: 'title', x: 10, y: 20}, g); tt.textContent = t;
+  if (L.assoc) { const s = el('text', {class: 'sub', x: W - 8, y: 19, 'text-anchor': 'end'}, g); s.textContent = 'N:M'; }
+  const pk = pkOf(t), uq = uqSingles(t);
+  cols.forEach(([c, type, nn, key, gen], i) => {
+    const y = HEAD + i * ROW + 13;
+    const tags = [];
+    if (pk.includes(c)) tags.push('pk'); if (isFK(t, c)) tags.push('fk');
+    if (uq.includes(c) && !pk.includes(c)) tags.push('uq'); if (gen) tags.push('ger');
+    if (tags.length) { const b = el('text', {class: 'badge ' + tags[0], x: 8, y}, g); b.textContent = tags.map(x => x.toUpperCase()).join(' '); }
+    const n = el('text', {class: 'cn' + (pk.includes(c) ? ' pk' : ''), x: 46, y}, g); n.textContent = c;
+    const ty = el('text', {class: 'ct', x: W - 8, y, 'text-anchor': 'end'}, g); ty.textContent = type.replace('TINYINT(1)', 'BOOL') + (nn ? '' : ' ∅');
+  });
+  g.addEventListener('click', () => toggleFocus(t));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter') toggleFocus(t); });
+  tblEls[t] = g;
+}
+
+/* ---------- desenho dos relacionamentos ---------- */
+const relEls = [];
+for (const f of META.fks) {
+  const [child, ccol, parent, pcol] = f, one = oneToOne(f);
+  const c = LAYOUT[child], p = LAYOUT[parent];
+  // sai pelo lado do pai voltado ao filho e entra pelo lado do filho voltado ao pai
+  const pRight = c.x >= p.x + W / 2;
+  const x1 = pRight ? p.x + W : p.x, y1 = rowY(parent, pcol);
+  const sameCol = Math.abs(c.x - p.x) < 10;
+  let x2, y2 = rowY(child, ccol), d;
+  if (sameCol) {           // mesma coluna: laço pela esquerda
+    x2 = c.x; const bx = p.x - 34;
+    d = `M${p.x} ${y1} C${bx} ${y1} ${bx} ${y2} ${x2} ${y2}`;
+  } else {
+    x2 = pRight ? c.x : c.x + W;
+    const mx = (x1 + x2) / 2;
+    d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
+  }
+  const g = el('g', {class: 'rel', 'data-c': child, 'data-p': parent}, gR);
+  const path = el('path', {class: 'ln', d, 'marker-start': 'url(#m-one)', 'marker-end': one ? 'url(#m-zone)' : 'url(#m-zmany)'}, g);
+  const label = one ? '1:1' : '1:N';
+  const lx = sameCol ? p.x - 26 : (x1 + x2) / 2, ly = (y1 + y2) / 2;
+  const tw = label.length * 7 + 10;
+  el('rect', {class: 'card-bg', x: lx - tw / 2, y: ly - 9, width: tw, height: 18, rx: 9}, g);
+  const tx = el('text', {class: 'card', x: lx, y: ly + 4, 'text-anchor': 'middle'}, g); tx.textContent = label;
+  relEls.push({g, path, child, parent, step: Math.max(stepOf[child], stepOf[parent])});
+}
+/* trigger (sem FK): pacientes ⇢ logs_auditoria */
+const trig = el('g', {class: 'trigger'}, gR);
+{ const p = LAYOUT.pacientes, l = LAYOUT.logs_auditoria;
+  el('path', {d: `M${p.x} ${p.y + 160} C${p.x - 40} ${p.y + 300} ${l.x + W + 40} ${l.y + 20} ${l.x + W} ${l.y + 40}`}, trig);
+  const t = el('text', {x: l.x, y: l.y - 8}, trig); t.textContent = 'gravada pelo trigger AFTER UPDATE em pacientes'; }
+
+/* prepara o efeito de "desenhar" a linha */
+for (const r of relEls) { const len = r.path.getTotalLength(); r.path.style.strokeDasharray = len; r.path.style.strokeDashoffset = len; }
+
+/* ---------- linha do tempo ---------- */
+const tl = document.getElementById('timeline');
+const tsEls = STEPS.map((s, i) => {
+  const b = document.createElement('button'); b.className = 'tstep'; b.setAttribute('role', 'tab');
+  b.innerHTML = `<span class="bar"><b></b></span><span class="lbl">${i}. ${s.lbl}</span>`;
+  b.addEventListener('click', () => { stop(); go(i); }); tl.appendChild(b); return b;
+});
+let cur = -1, timer = null, raf = null, focusT = null;
+const DUR = 7000;
+
+function go(i) {
+  i = Math.max(0, Math.min(STEPS.length - 1, i)); cur = i; focusT = null;
+  const s = STEPS[i];
+  for (const t in tblEls) {
+    const st = stepOf[t], g = tblEls[t];
+    g.classList.toggle('show', !!(st <= i || s.all));
+    g.classList.toggle('dim', !!(!s.all && st < i && i > 0));
+    g.classList.remove('focus');
+  }
+  for (const r of relEls) {
+    const vis = !!(r.step <= i || s.all);
+    r.g.classList.toggle('show', vis);
+    r.g.classList.toggle('dim', !!(!s.all && r.step < i));
+    r.g.classList.remove('hot');
+    r.path.style.strokeDashoffset = vis ? 0 : r.path.style.strokeDasharray;
+  }
+  trig.classList.toggle('show', i >= 6);
+  const cap = document.getElementById('caption'); cap.classList.add('swap');
+  setTimeout(() => {
+    capK.textContent = s.k; capT.textContent = s.t; capP.textContent = s.p;
+    capC.innerHTML = s.chips.map(c => `<span class="chip">${c}</span>`).join('');
+    cap.classList.remove('swap');
+  }, 180);
+  tsEls.forEach((b, j) => { b.classList.toggle('done', j < i); b.classList.toggle('on', j === i); b.querySelector('b').style.width = j < i ? '100%' : '0'; b.setAttribute('aria-selected', j === i); });
+  document.getElementById('count').textContent = `${i}/${STEPS.length - 1}`;
+}
+function tick(start) {
+  const b = tsEls[cur].querySelector('b');
+  const k = Math.min(1, (performance.now() - start) / DUR); b.style.width = (k * 100) + '%';
+  if (k >= 1) { if (cur < STEPS.length - 1) { go(cur + 1); raf = requestAnimationFrame(() => tick(performance.now())); } else stop(); }
+  else raf = requestAnimationFrame(() => tick(start));
+}
+function play() { if (cur >= STEPS.length - 1) go(0); playBtn.textContent = '❚❚ Pausar'; playBtn.setAttribute('aria-label', 'Pausar'); timer = true; raf = requestAnimationFrame(() => tick(performance.now())); }
+function stop() { timer = null; cancelAnimationFrame(raf); playBtn.textContent = '▶ Reproduzir'; playBtn.setAttribute('aria-label', 'Reproduzir'); if (cur >= 0) tsEls[cur].querySelector('b').style.width = '0'; }
+function toggleFocus(t) {
+  if (!tblEls[t].classList.contains('show')) return;
+  focusT = focusT === t ? null : t;
+  for (const k in tblEls) tblEls[k].classList.toggle('focus', k === focusT);
+  for (const r of relEls) {
+    const hot = focusT && (r.child === focusT || r.parent === focusT);
+    r.g.classList.toggle('hot', !!hot);
+    if (focusT) r.g.classList.toggle('dim', !hot && r.g.classList.contains('show'));
+  }
+  if (!focusT) go(cur);
+}
+const playBtn = document.getElementById('play');
+playBtn.addEventListener('click', () => timer ? stop() : play());
+document.getElementById('next').addEventListener('click', () => { stop(); go(cur + 1); });
+document.getElementById('prev').addEventListener('click', () => { stop(); go(cur - 1); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); stop(); go(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stop(); go(cur - 1); }
+  else if (e.key.toLowerCase() === 'p') timer ? stop() : play();
+  else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+});
+go(0);
+</script>
+</body>
+</html>
