@@ -1,9 +1,14 @@
-# NutriCore — Sistema de Gestão de Dados Nutricionais
+# 🥗 NutriCore — Sistema de Gestão de Dados Nutricionais
 
 ## Descrição
 O **NutriCore** é o banco de dados relacional de uma clínica de nutrição. Ele organiza todo o ciclo de atendimento nutricional: cadastro do paciente (com consentimento LGPD), agenda de consultas, **anamnese**, **avaliação antropométrica** (com IMC e relação cintura/quadril calculados pelo próprio banco), histórico de **patologias** (CID-10), **planos alimentares** montados refeição por refeição a partir de uma base de composição de alimentos, e o financeiro dos atendimentos.
 
 O objetivo é tirar a clínica das planilhas soltas e dar ao nutricionista dados confiáveis para a conduta: quanto o paciente evoluiu, se o plano bate com a meta calórica, como estão distribuídos os macronutrientes e se algum alimento prescrito entra em conflito com uma restrição clínica (glúten, lactose).
+
+### Objetivos do projeto
+- Centralizar o histórico clínico e a evolução física dos pacientes.
+- Garantir a integridade referencial entre consultas, avaliações e planos alimentares prescritos.
+- Servir de base sólida para futuras integrações com sistemas web/mobile ou painéis de BI.
 
 ## Autores
 - Madson F. Souza
@@ -30,6 +35,8 @@ gestao-nutricional-db/
 
 ## Como executar
 ```bash
+git clone https://github.com/mmcconservador-svg/gestao-nutricional-db.git
+cd gestao-nutricional-db
 mysql -u root -p < database/schema.sql
 ```
 Ou, no MySQL Workbench: **File → Open SQL Script** → `schema.sql` → executar tudo (⚡).
